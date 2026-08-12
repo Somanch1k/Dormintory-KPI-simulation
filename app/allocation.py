@@ -15,18 +15,20 @@ def allocate(students: list[Student], config: AllocationConfig) -> list[Allocati
     """Model assumption: published rank then priorities determine allocation."""
     remaining = dict(config.capacities)
     gender_remaining = {dorm: dict(values) for dorm, values in (config.gender_capacities or {}).items()}
+    gender_used = {dorm: {gender: 0 for gender in values} for dorm, values in gender_remaining.items()}
     used_quota = {dorm: 0 for dorm in remaining}
     output: list[Allocation] = []
     for student in sorted(students, key=lambda s: s.rating_position):
         assigned = None
         assigned_priority = None
         assigned_slot_type = None
+        assigned_slot_position = None
         for index, priority in enumerate(student.priorities, start=1):
             dorm = priority.dormitory
             if remaining.get(dorm, 0) <= 0:
                 continue
             gender_slots = gender_remaining.get(dorm)
-            if gender_slots is not None and gender_slots.get(student.gender or "", 0) <= 0 and gender_slots.get("unisex", 0) <= 0:
+            if gender_slots is not None and gender_slots.get(student.gender or "", 0) <= 0:
                 continue
             quota = (config.benefit_quota or {}).get(dorm)
             if student.benefit and quota is not None and used_quota[dorm] >= quota:
@@ -34,12 +36,14 @@ def allocate(students: list[Student], config: AllocationConfig) -> list[Allocati
             assigned, assigned_priority = dorm, index
             remaining[dorm] -= 1
             if gender_slots is not None:
-                slot = student.gender if gender_slots.get(student.gender or "", 0) > 0 else "unisex"
+                slot = student.gender
                 gender_slots[slot] -= 1
                 assigned_slot_type = slot
+                gender_used[dorm][slot] += 1
+                assigned_slot_position = gender_used[dorm][slot]
             if student.benefit and quota is not None:
                 used_quota[dorm] += 1
             break
         output.append(Allocation(student.student_id, assigned, assigned_priority,
-                                 "allocated" if assigned else "waitlist", assigned_slot_type))
+                                 "allocated" if assigned else "waitlist", assigned_slot_type, assigned_slot_position))
     return output

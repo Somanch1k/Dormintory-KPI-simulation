@@ -31,6 +31,7 @@ class Allocation:
     priority: int | None
     reason: str
     slot_type: str | None = None
+    slot_position: int | None = None
 
 
 def student_to_dict(student: Student, anonymize: bool = False) -> dict[str, Any]:

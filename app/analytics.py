@@ -7,10 +7,6 @@ from .allocation import AllocationConfig, allocate
 from .models import Student
 
 
-SCENARIO_CAPACITY_OVERRIDES = {
-    3: 21, 4: 169, 6: 49, 7: 163, 8: 163, 11: 58, 12: 72,
-    13: 139, 14: 106, 15: 127, 16: 290, 17: 4, 18: 257, 19: 265, 20: 186,
-}
 SCENARIO_GENDER_CAPACITIES = {
     3: {"Ч": 9, "Ж": 1, "unisex": 11},
     4: {"Ч": 72, "Ж": 15, "unisex": 82},
@@ -27,6 +23,11 @@ SCENARIO_GENDER_CAPACITIES = {
     18: {"Ч": 138, "Ж": 111, "unisex": 8},
     19: {"Ч": 91, "Ж": 134, "unisex": 40},
     20: {"Ч": 60, "Ж": 45, "unisex": 81},
+}
+
+# Unisex places are deliberately excluded from the current scenario.
+SCENARIO_CAPACITY_OVERRIDES = {
+    dorm: values["Ч"] + values["Ж"] for dorm, values in SCENARIO_GENDER_CAPACITIES.items()
 }
 
 
