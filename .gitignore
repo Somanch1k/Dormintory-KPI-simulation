@@ -14,3 +14,5 @@ data/normalized/**
 !data/normalized/.gitkeep
 results/**
 !results/.gitkeep
+first_wave*.html
+first_wave*_files/

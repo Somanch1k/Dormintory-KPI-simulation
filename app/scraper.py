@@ -22,6 +22,9 @@ def parse_first_wave_html(source: str) -> list[Student]:
     """Fail closed on non-first-wave pages; parser targets a saved rendered HTML snapshot."""
     if not re.search(r"Хвиля\s*1", source, re.I):
         raise PortalStructureChanged("The KPI rating page structure appears to have changed. Automatic parsing was stopped to prevent incorrect simulation.")
+    portal_students = _parse_saved_portal(source)
+    if portal_students:
+        return portal_students
     parser = _Text(); parser.feed(source)
     text = "\n".join(parser.parts)
     # Fixture/export format: each row contains rank, name, gender, unit, format, then three №N scores.
@@ -39,4 +42,37 @@ def parse_first_wave_html(source: str) -> list[Student]:
         ))
     if not students:
         raise PortalStructureChanged("The KPI rating page structure appears to have changed. Automatic parsing was stopped to prevent incorrect simulation.")
+    return students
+
+
+def _strip_markup(value: str) -> str:
+    return " ".join(re.sub(r"<[^>]+>", " ", html.unescape(value)).split())
+
+
+def _parse_saved_portal(source: str) -> list[Student]:
+    """Parse the portal's saved rendered HTML; only accepts complete rating cards."""
+    blocks = re.split(r'(?=<div class="rating-card\b)', source)
+    students: list[Student] = []
+    for block in blocks[1:]:
+        rank = re.search(r'tabular-nums[^">]*">\s*(\d+)\s*</span>', block)
+        name = re.search(r'font-mono[^">]*">(.*?)</span>', block, re.S)
+        gender = re.search(r'title="Стать">\s*([ЖЧ])\s*<', block)
+        unit = re.search(r'title="Підрозділ">\s*([^<]+)', block)
+        mode = re.search(r'title="Формат навчання">\s*([^<]+)', block)
+        status = re.search(r'title="(Подано|Відмова)"', block)
+        priorities = re.findall(
+            r'title="Пріоритет\s*(\d+)\s*—\s*гурт\s*№(\d+)".*?'
+            r'<div[^>]*>\s*№\d+\s*</div>\s*<div[^>]*>\s*([\d.]+)\s*</div>', block, re.S)
+        if not all((rank, name, gender, unit, mode, status)) or len(priorities) != 3:
+            continue
+        parsed = sorted(((int(order), int(dorm), float(score)) for order, dorm, score in priorities))
+        if [item[0] for item in parsed] != [1, 2, 3]:
+            continue
+        full_name = _strip_markup(name.group(1))
+        students.append(Student(
+            student_id=f"student_{int(rank.group(1)):04d}", rating_position=int(rank.group(1)), name=full_name,
+            gender=gender.group(1), unit=unit.group(1).strip(), study_mode=mode.group(1).strip(),
+            benefit="Пільга" in full_name, status="submitted" if status.group(1) == "Подано" else "refused",
+            priorities=tuple(Priority(dorm, score) for _, dorm, score in parsed),
+        ))
     return students
