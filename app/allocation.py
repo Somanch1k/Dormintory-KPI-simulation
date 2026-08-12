@@ -8,11 +8,13 @@ from .models import Allocation, Student
 class AllocationConfig:
     capacities: dict[int, int]
     benefit_quota: dict[int, int] | None = None
+    gender_capacities: dict[int, dict[str, int]] | None = None
 
 
 def allocate(students: list[Student], config: AllocationConfig) -> list[Allocation]:
     """Model assumption: published rank then priorities determine allocation."""
     remaining = dict(config.capacities)
+    gender_remaining = {dorm: dict(values) for dorm, values in (config.gender_capacities or {}).items()}
     used_quota = {dorm: 0 for dorm in remaining}
     output: list[Allocation] = []
     for student in sorted(students, key=lambda s: s.rating_position):
@@ -22,11 +24,17 @@ def allocate(students: list[Student], config: AllocationConfig) -> list[Allocati
             dorm = priority.dormitory
             if remaining.get(dorm, 0) <= 0:
                 continue
+            gender_slots = gender_remaining.get(dorm)
+            if gender_slots is not None and gender_slots.get(student.gender or "", 0) <= 0 and gender_slots.get("unisex", 0) <= 0:
+                continue
             quota = (config.benefit_quota or {}).get(dorm)
             if student.benefit and quota is not None and used_quota[dorm] >= quota:
                 continue
             assigned, assigned_priority = dorm, index
             remaining[dorm] -= 1
+            if gender_slots is not None:
+                slot = student.gender if gender_slots.get(student.gender or "", 0) > 0 else "unisex"
+                gender_slots[slot] -= 1
             if student.benefit and quota is not None:
                 used_quota[dorm] += 1
             break

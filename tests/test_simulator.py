@@ -31,6 +31,15 @@ class SimulatorTests(unittest.TestCase):
         items = allocate([student("a", 1, [7], True), student("b", 2, [7], True)], AllocationConfig({7: 2}, {7: 1}))
         self.assertEqual(sum(x.dormitory == 7 for x in items), 1)
 
+    def test_gender_specific_capacity_then_unisex(self):
+        students = [
+            Student("man", 1, None, (Priority(18),), gender="Ч"),
+            Student("woman", 2, None, (Priority(18),), gender="Ж"),
+            Student("woman_unisex", 3, None, (Priority(18),), gender="Ж"),
+        ]
+        items = allocate(students, AllocationConfig({18: 3}, gender_capacities={18: {"Ч": 1, "Ж": 1, "unisex": 1}}))
+        self.assertTrue(all(item.dormitory == 18 for item in items))
+
     def test_waitlist(self):
         self.assertEqual(allocate(self.students, AllocationConfig({7: 0, 8: 0}))[0].reason, "waitlist")
 

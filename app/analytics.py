@@ -7,7 +7,12 @@ from .allocation import AllocationConfig, allocate
 from .models import Student
 
 
-SCENARIO_CAPACITY_OVERRIDES = {18: 300, 19: 300, 20: 300}
+SCENARIO_CAPACITY_OVERRIDES = {18: 257, 19: 265, 20: 186}
+SCENARIO_GENDER_CAPACITIES = {
+    18: {"Ч": 138, "Ж": 111, "unisex": 8},
+    19: {"Ч": 91, "Ж": 134, "unisex": 40},
+    20: {"Ч": 60, "Ж": 45, "unisex": 81},
+}
 
 
 def scenario_capacities(students: list[Student], fill_ratio: float = .40) -> dict[int, int]:
