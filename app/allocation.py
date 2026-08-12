@@ -20,6 +20,7 @@ def allocate(students: list[Student], config: AllocationConfig) -> list[Allocati
     for student in sorted(students, key=lambda s: s.rating_position):
         assigned = None
         assigned_priority = None
+        assigned_slot_type = None
         for index, priority in enumerate(student.priorities, start=1):
             dorm = priority.dormitory
             if remaining.get(dorm, 0) <= 0:
@@ -35,9 +36,10 @@ def allocate(students: list[Student], config: AllocationConfig) -> list[Allocati
             if gender_slots is not None:
                 slot = student.gender if gender_slots.get(student.gender or "", 0) > 0 else "unisex"
                 gender_slots[slot] -= 1
+                assigned_slot_type = slot
             if student.benefit and quota is not None:
                 used_quota[dorm] += 1
             break
         output.append(Allocation(student.student_id, assigned, assigned_priority,
-                                 "allocated" if assigned else "waitlist"))
+                                 "allocated" if assigned else "waitlist", assigned_slot_type))
     return output

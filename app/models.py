@@ -30,6 +30,7 @@ class Allocation:
     dormitory: int | None
     priority: int | None
     reason: str
+    slot_type: str | None = None
 
 
 def student_to_dict(student: Student, anonymize: bool = False) -> dict[str, Any]:
