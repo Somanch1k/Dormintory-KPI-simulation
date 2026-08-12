@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import csv, hashlib, json
+from dataclasses import replace
 from datetime import datetime, timezone
 from pathlib import Path
 from .models import Student, student_from_dict, student_to_dict
@@ -36,6 +37,19 @@ def load_normalized(root: Path) -> list[Student]:
 def load_local_students(root: Path) -> list[Student]:
     """Use names only from the local, Git-ignored raw dataset."""
     raw_path = root / "data" / "raw" / "first_wave" / "source.json"
-    if raw_path.is_file():
-        return [student_from_dict(row) for row in json.loads(raw_path.read_text(encoding="utf-8"))]
-    return load_normalized(root)
+    students = ([student_from_dict(row) for row in json.loads(raw_path.read_text(encoding="utf-8"))]
+                if raw_path.is_file() else load_normalized(root))
+    override_path = root / "data" / "local_overrides.json"
+    if not override_path.is_file():
+        return students
+    orders = json.loads(override_path.read_text(encoding="utf-8")).get("priority_order", {})
+    updated = []
+    for student in students:
+        order = orders.get(student.student_id)
+        if order is None:
+            updated.append(student); continue
+        priority_by_dorm = {item.dormitory: item for item in student.priorities}
+        if set(order) != set(priority_by_dorm):
+            raise ValueError(f"Invalid priority override for {student.student_id}")
+        updated.append(replace(student, priorities=tuple(priority_by_dorm[dorm] for dorm in order)))
+    return updated

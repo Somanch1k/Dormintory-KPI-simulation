@@ -40,6 +40,8 @@ python main.py web
 
 `web` starts a local Russian-language dashboard at `http://127.0.0.1:8765`. It searches names only from the local raw first-wave dataset created by `pipeline`; no names are committed or sent to a server.
 
+Local scenario priority changes are stored in `data/local_overrides.json`, which is excluded from Git. They affect the model only and never alter the raw rating page.
+
 ## Data sources and model
 
 The source is [KPI student campus ratings](https://settlement.kpi.ua/ratings). On 2026-08-12 the visible UI showed a separate “Хвиля 1” filter; the project never combines it with the “Обидві” view. See `research/` for evidence, assumptions, and unknowns.

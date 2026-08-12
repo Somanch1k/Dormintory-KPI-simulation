@@ -12,6 +12,7 @@ data/raw/**
 !data/raw/.gitkeep
 data/normalized/**
 !data/normalized/.gitkeep
+data/local_overrides.json
 results/**
 !results/.gitkeep
 first_wave*.html
