@@ -36,7 +36,7 @@ def run_dashboard(root, port: int = 8765) -> None:
         return {"student_id": student.student_id, "rating_position": student.rating_position, "name": student.name,
                 "gender": student.gender, "unit": student.unit, "study_mode": student.study_mode, "benefit": student.benefit,
                 "priorities": [{"dormitory": p.dormitory, "score": p.score,
-                                "queue_position": queue_positions[(student.student_id, p.dormitory)],
+                                "queue_position": queue_positions.get((student.student_id, p.dormitory), 0),
                                 "gender_queue_position": gender_queue_positions.get((student.student_id, p.dormitory)),
                                 "attempt_position": attempt_positions.get((student.student_id, p.dormitory)),
                                 "gender_places": SCENARIO_GENDER_CAPACITIES.get(p.dormitory, {}).get(student.gender, 0)}

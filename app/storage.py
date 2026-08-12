@@ -4,7 +4,7 @@ import csv, hashlib, json
 from dataclasses import replace
 from datetime import datetime, timezone
 from pathlib import Path
-from .models import Student, student_from_dict, student_to_dict
+from .models import Priority, Student, student_from_dict, student_to_dict
 
 
 def write_raw_and_normalized(root: Path, source_html: str, students: list[Student], source_url: str) -> dict:
@@ -49,7 +49,9 @@ def load_local_students(root: Path) -> list[Student]:
         if order is None:
             updated.append(student); continue
         priority_by_dorm = {item.dormitory: item for item in student.priorities}
-        if set(order) != set(priority_by_dorm):
+        if len(order) != len(student.priorities) or len(order) != len(set(order)):
             raise ValueError(f"Invalid priority override for {student.student_id}")
-        updated.append(replace(student, priorities=tuple(priority_by_dorm[dorm] for dorm in order)))
+        updated.append(replace(student, priorities=tuple(
+            priority_by_dorm.get(dorm, Priority(dormitory=dorm)) for dorm in order
+        )))
     return updated
