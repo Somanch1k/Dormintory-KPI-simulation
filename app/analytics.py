@@ -7,10 +7,15 @@ from .allocation import AllocationConfig, allocate
 from .models import Student
 
 
+SCENARIO_CAPACITY_OVERRIDES = {18: 300, 19: 300, 20: 300}
+
+
 def scenario_capacities(students: list[Student], fill_ratio: float = .40) -> dict[int, int]:
-    """ASSUMPTION: capacity is a configurable fraction of first-choice demand."""
+    """ASSUMPTION: derived demand except for explicit local scenario overrides."""
     demand = Counter(s.priorities[0].dormitory for s in students if s.priorities)
-    return {dorm: max(1, round(count * fill_ratio)) for dorm, count in demand.items()}
+    capacities = {dorm: max(1, round(count * fill_ratio)) for dorm, count in demand.items()}
+    capacities.update(SCENARIO_CAPACITY_OVERRIDES)
+    return capacities
 
 
 def monte_carlo(students: list[Student], base: dict[int, int], runs: int, seed: int) -> dict[str, object]:

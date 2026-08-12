@@ -46,6 +46,8 @@ The source is [KPI student campus ratings](https://settlement.kpi.ua/ratings). O
 
 The allocation model processes students in published ranking order and tries priorities 1–3 subject to configurable capacity and optional quotas. This is an assumption, not a claim about KPI's internal workflow. Monte Carlo perturbs explicitly unknown capacity and tie-breaker parameters only.
 
+Current local scenario overrides set 300 places each for dormitories №18, №19, and №20 at the user's request; all other scenario capacities are derived from first-choice demand. These are assumptions, not official capacity data.
+
 ## Limitations
 
 Published capacity, quota policy, all selection rules, and tie-breakers are not inferred from the rating list. The simulator labels them as assumptions/unknowns. Do not use results as a decision or promise of settlement.
