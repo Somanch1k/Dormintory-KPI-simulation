@@ -14,7 +14,14 @@ SOURCE_URL = "https://settlement.kpi.ua/ratings"
 
 
 def ingest(input_path: str) -> list:
-    source = Path(input_path).read_text(encoding="utf-8")
+    path = Path(input_path)
+    if not path.is_file():
+        raise SystemExit(
+            f"Input file not found: {path}\n"
+            "Save the KPI ratings page after selecting 'Хвиля 1', then pass its real path.\n"
+            "Example: python main.py pipeline --input .\\first_wave.html"
+        )
+    source = path.read_text(encoding="utf-8")
     students = parse_first_wave_html(source); validate_students(students)
     metadata = write_raw_and_normalized(ROOT, source, students, SOURCE_URL)
     print(json.dumps(metadata, ensure_ascii=False, indent=2))
