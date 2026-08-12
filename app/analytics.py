@@ -7,8 +7,23 @@ from .allocation import AllocationConfig, allocate
 from .models import Student
 
 
-SCENARIO_CAPACITY_OVERRIDES = {18: 257, 19: 265, 20: 186}
+SCENARIO_CAPACITY_OVERRIDES = {
+    3: 21, 4: 169, 6: 49, 7: 163, 8: 163, 11: 58, 12: 72,
+    13: 139, 14: 106, 15: 127, 16: 290, 17: 4, 18: 257, 19: 265, 20: 186,
+}
 SCENARIO_GENDER_CAPACITIES = {
+    3: {"Ч": 9, "Ж": 1, "unisex": 11},
+    4: {"Ч": 72, "Ж": 15, "unisex": 82},
+    6: {"Ч": 22, "Ж": 8, "unisex": 19},
+    7: {"Ч": 142, "Ж": 11, "unisex": 10},
+    8: {"Ч": 142, "Ж": 11, "unisex": 10},
+    11: {"Ч": 6, "Ж": 7, "unisex": 45},
+    12: {"Ч": 13, "Ж": 12, "unisex": 47},
+    13: {"Ч": 22, "Ж": 14, "unisex": 103},
+    14: {"Ч": 15, "Ж": 32, "unisex": 59},
+    15: {"Ч": 58, "Ж": 69, "unisex": 0},
+    16: {"Ч": 110, "Ж": 101, "unisex": 79},
+    17: {"Ч": 2, "Ж": 1, "unisex": 1},
     18: {"Ч": 138, "Ж": 111, "unisex": 8},
     19: {"Ч": 91, "Ж": 134, "unisex": 40},
     20: {"Ч": 60, "Ж": 45, "unisex": 81},

@@ -11,6 +11,6 @@ The CLI requires capacities explicitly or derives scenario values from applicant
 
 ## Current local inputs
 
-The user supplied the following first-wave scenario capacities: №18 — 257 (138 men, 111 women, 8 unisex); №19 — 265 (91 men, 134 women, 40 unisex); №20 — 186 (60 men, 45 women, 81 unisex). They are used as local model inputs, not marked as independently verified official data.
+The user supplied the following first-wave scenario capacities: №3 — 21; №4 — 169; №6 — 49; №7 — 163; №8 — 163; №11 — 58; №12 — 72; №13 — 139; №14 — 106; №15 — 127; №16 — 290; №17 — 4; №18 — 257; №19 — 265; №20 — 186. Each is split into men's, women's, and unisex places in `app/analytics.py`. They are used as local model inputs, not marked as independently verified official data.
 
-No current-wave capacity table for the remaining dormitories was located in the official public materials examined on 2026-08-12; their capacities remain model assumptions derived from demand.
+No independently verifiable current-wave capacity table was located in the official public materials examined on 2026-08-12.

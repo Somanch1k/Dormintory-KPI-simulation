@@ -48,7 +48,7 @@ The source is [KPI student campus ratings](https://settlement.kpi.ua/ratings). O
 
 The allocation model processes students in published ranking order and tries priorities 1–3 subject to configurable capacity and optional quotas. This is an assumption, not a claim about KPI's internal workflow. Monte Carlo perturbs explicitly unknown capacity and tie-breaker parameters only.
 
-Current local scenario capacities for dormitories №18–20 are based on the values supplied by the user: №18 — 138 men, 111 women, 8 unisex (257 total); №19 — 91 men, 134 women, 40 unisex (265 total); №20 — 60 men, 45 women, 81 unisex (186 total). All other capacities are derived from first-choice demand and are assumptions, not official capacity data.
+Current local scenario capacities for all available dormitories are based on values supplied by the user and split into men's, women's and unisex places. They are model inputs, not independently verified official capacity data.
 
 ## Limitations
 
