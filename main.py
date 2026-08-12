@@ -8,6 +8,7 @@ from app.reports import write_reports
 from app.scraper import parse_first_wave_html
 from app.storage import load_normalized, write_raw_and_normalized
 from app.validation import validate_students
+from app.web import run_dashboard
 
 ROOT = Path(__file__).resolve().parent
 SOURCE_URL = "https://settlement.kpi.ua/ratings"
@@ -47,8 +48,11 @@ def main() -> None:
     sub.add_parser("research")
     predict = sub.add_parser("predict"); predict.add_argument("--student-id", required=True); predict.add_argument("--dorm", type=int, required=True); predict.add_argument("--runs", type=int, default=1000); predict.add_argument("--seed", type=int, default=42)
     friends = sub.add_parser("friends"); friends.add_argument("--ids", nargs="+", required=True); friends.add_argument("--dorm", type=int); friends.add_argument("--runs", type=int, default=1000); friends.add_argument("--seed", type=int, default=42)
+    web = sub.add_parser("web", help="Open the local Russian-language dashboard")
+    web.add_argument("--port", type=int, default=8765)
     args = parser.parse_args()
     if args.command == "research": print((ROOT / "research" / "first_wave.md").read_text(encoding="utf-8")); return
+    if args.command == "web": run_dashboard(ROOT, args.port); return
     students = ingest(args.input) if args.command in {"scrape", "pipeline"} else load_normalized(ROOT)
     if args.command == "scrape": return
     result = simulation(students, args.runs, args.seed)

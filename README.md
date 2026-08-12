@@ -33,9 +33,12 @@ python main.py research
 python main.py scrape --input path/to/first_wave.html
 python main.py pipeline --input path/to/first_wave.html
 python main.py predict --student-id student_0001 --dorm 7
+python main.py web
 ```
 
 `scrape` accepts a saved, public first-wave HTML page. This deliberate input boundary prevents a changed portal structure from being silently parsed. Personal raw data remain local: `data/raw/` and normalized results are ignored by Git.
+
+`web` starts a local Russian-language dashboard at `http://127.0.0.1:8765`. It searches names only from the local raw first-wave dataset created by `pipeline`; no names are committed or sent to a server.
 
 ## Data sources and model
 

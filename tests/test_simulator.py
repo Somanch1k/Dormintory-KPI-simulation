@@ -6,6 +6,7 @@ from app.allocation import AllocationConfig, allocate
 from app.analytics import friend_summary, monte_carlo
 from app.models import Priority, Student
 from app.storage import write_raw_and_normalized
+from app.scraper import parse_first_wave_html
 from app.validation import ValidationError, validate_students
 
 
@@ -51,6 +52,12 @@ class SimulatorTests(unittest.TestCase):
             root = Path(directory); raw = "<html>Хвиля 1</html>"
             write_raw_and_normalized(root, raw, self.students, "https://example.test")
             self.assertEqual((root / "data/raw/first_wave/source.html").read_text(encoding="utf-8"), raw)
+
+    def test_saved_portal_card_is_parsed(self):
+        card = '''Хвиля 1<div class="rating-card x"><span class="tabular-nums">1</span><span class="font-mono">Перепелиця Н.М.</span><div title="Стать">Ж</div><div title="Підрозділ">ФІОТ</div><div title="Формат навчання">Очний</div><div title="Пріоритет 1 — гурт №7"><div>№7</div><div>200.00</div></div><div title="Пріоритет 2 — гурт №8"><div>№8</div><div>190.00</div></div><div title="Пріоритет 3 — гурт №11"><div>№11</div><div>180.00</div></div><div title="Подано"></div></div>'''
+        result = parse_first_wave_html(card)
+        self.assertEqual(result[0].name, "Перепелиця Н.М.")
+        self.assertEqual(result[0].priorities[0].dormitory, 7)
 
 
 if __name__ == "__main__": unittest.main()

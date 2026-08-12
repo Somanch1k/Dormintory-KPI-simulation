@@ -31,3 +31,11 @@ def write_raw_and_normalized(root: Path, source_html: str, students: list[Studen
 def load_normalized(root: Path) -> list[Student]:
     path = root / "data" / "normalized" / "students.json"
     return [student_from_dict(row) for row in json.loads(path.read_text(encoding="utf-8"))]
+
+
+def load_local_students(root: Path) -> list[Student]:
+    """Use names only from the local, Git-ignored raw dataset."""
+    raw_path = root / "data" / "raw" / "first_wave" / "source.json"
+    if raw_path.is_file():
+        return [student_from_dict(row) for row in json.loads(raw_path.read_text(encoding="utf-8"))]
+    return load_normalized(root)
