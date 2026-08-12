@@ -11,11 +11,15 @@ class AllocationConfig:
     gender_capacities: dict[int, dict[str, int]] | None = None
 
 
-def allocate(students: list[Student], config: AllocationConfig) -> list[Allocation]:
+def allocate(
+    students: list[Student], config: AllocationConfig,
+    attempt_positions: dict[tuple[str, int], int] | None = None,
+) -> list[Allocation]:
     """Model assumption: published rank then priorities determine allocation."""
     remaining = dict(config.capacities)
     gender_remaining = {dorm: dict(values) for dorm, values in (config.gender_capacities or {}).items()}
     gender_used = {dorm: {gender: 0 for gender in values} for dorm, values in gender_remaining.items()}
+    attempts = {dorm: {gender: 0 for gender in values} for dorm, values in gender_remaining.items()}
     used_quota = {dorm: 0 for dorm in remaining}
     output: list[Allocation] = []
     for student in sorted(students, key=lambda s: s.rating_position):
@@ -25,9 +29,13 @@ def allocate(students: list[Student], config: AllocationConfig) -> list[Allocati
         assigned_slot_position = None
         for index, priority in enumerate(student.priorities, start=1):
             dorm = priority.dormitory
+            gender_slots = gender_remaining.get(dorm)
+            if gender_slots is not None and student.gender in attempts[dorm]:
+                attempts[dorm][student.gender] += 1
+                if attempt_positions is not None:
+                    attempt_positions[(student.student_id, dorm)] = attempts[dorm][student.gender]
             if remaining.get(dorm, 0) <= 0:
                 continue
-            gender_slots = gender_remaining.get(dorm)
             if gender_slots is not None and gender_slots.get(student.gender or "", 0) <= 0:
                 continue
             quota = (config.benefit_quota or {}).get(dorm)

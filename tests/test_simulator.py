@@ -49,6 +49,16 @@ class SimulatorTests(unittest.TestCase):
         self.assertEqual(items[0].slot_position, 1)
         self.assertIsNone(items[1].dormitory)
 
+    def test_attempt_position_records_actual_gender_queue(self):
+        students = [
+            Student("first", 1, None, (Priority(18),), gender="Ч"),
+            Student("second", 2, None, (Priority(18),), gender="Ч"),
+        ]
+        attempts = {}
+        allocate(students, AllocationConfig({18: 1}, gender_capacities={18: {"Ч": 1, "Ж": 0, "unisex": 0}}), attempts)
+        self.assertEqual(attempts[("first", 18)], 1)
+        self.assertEqual(attempts[("second", 18)], 2)
+
     def test_waitlist(self):
         self.assertEqual(allocate(self.students, AllocationConfig({7: 0, 8: 0}))[0].reason, "waitlist")
 
