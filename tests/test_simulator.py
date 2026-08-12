@@ -1,0 +1,56 @@
+import tempfile
+import unittest
+from pathlib import Path
+
+from app.allocation import AllocationConfig, allocate
+from app.analytics import friend_summary, monte_carlo
+from app.models import Priority, Student
+from app.storage import write_raw_and_normalized
+from app.validation import ValidationError, validate_students
+
+
+def student(sid, rank, priorities, benefit=False):
+    return Student(sid, rank, None, tuple(Priority(d) for d in priorities), benefit=benefit)
+
+
+class SimulatorTests(unittest.TestCase):
+    def setUp(self):
+        self.students = [student("student_0001", 1, [7, 8]), student("student_0002", 2, [7, 8]), student("student_0003", 3, [8, 7])]
+
+    def test_duplicate_detected(self):
+        with self.assertRaises(ValidationError):
+            validate_students([self.students[0], self.students[0]])
+
+    def test_one_place_and_capacity(self):
+        items = allocate(self.students, AllocationConfig({7: 1, 8: 1}))
+        self.assertEqual(sum(x.dormitory is not None for x in items), 2)
+        self.assertEqual(len({x.student_id for x in items}), 3)
+
+    def test_quota_not_exceeded(self):
+        items = allocate([student("a", 1, [7], True), student("b", 2, [7], True)], AllocationConfig({7: 2}, {7: 1}))
+        self.assertEqual(sum(x.dormitory == 7 for x in items), 1)
+
+    def test_waitlist(self):
+        self.assertEqual(allocate(self.students, AllocationConfig({7: 0, 8: 0}))[0].reason, "waitlist")
+
+    def test_monte_carlo_seed(self):
+        self.assertEqual(monte_carlo(self.students, {7: 1, 8: 1}, 20, 7), monte_carlo(self.students, {7: 1, 8: 1}, 20, 7))
+
+    def test_capacity_changes_result(self):
+        one = sum(x.dormitory is not None for x in allocate(self.students, AllocationConfig({7: 1, 8: 0})))
+        two = sum(x.dormitory is not None for x in allocate(self.students, AllocationConfig({7: 2, 8: 2})))
+        self.assertLess(one, two)
+
+    def test_friend_analysis(self):
+        mc = monte_carlo(self.students, {7: 1, 8: 1}, 20, 1)
+        result = friend_summary(mc, ["student_0001", "student_0002"], 7)
+        self.assertIn("all_get_any_dorm", result)
+
+    def test_raw_is_written_once_without_transformation(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory); raw = "<html>Хвиля 1</html>"
+            write_raw_and_normalized(root, raw, self.students, "https://example.test")
+            self.assertEqual((root / "data/raw/first_wave/source.html").read_text(encoding="utf-8"), raw)
+
+
+if __name__ == "__main__": unittest.main()

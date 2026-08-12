@@ -1,0 +1,1 @@
+# The project intentionally uses Python's standard library for portable setup.

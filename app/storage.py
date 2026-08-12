@@ -1,0 +1,33 @@
+from __future__ import annotations
+
+import csv, hashlib, json
+from datetime import datetime, timezone
+from pathlib import Path
+from .models import Student, student_from_dict, student_to_dict
+
+
+def write_raw_and_normalized(root: Path, source_html: str, students: list[Student], source_url: str) -> dict:
+    raw = root / "data" / "raw" / "first_wave"; normalized = root / "data" / "normalized"
+    raw.mkdir(parents=True, exist_ok=True); normalized.mkdir(parents=True, exist_ok=True)
+    (raw / "source.html").write_text(source_html, encoding="utf-8")
+    source_json = [student_to_dict(s) for s in students]
+    (raw / "source.json").write_text(json.dumps(source_json, ensure_ascii=False, indent=2), encoding="utf-8")
+    fields = sorted({key for row in source_json for key in row})
+    metadata = {"source_url": source_url, "wave": "first", "downloaded_at": datetime.now(timezone.utc).isoformat(),
+                "records_count": len(students), "fields": fields,
+                "source_hash": hashlib.sha256(source_html.encode()).hexdigest()}
+    (raw / "metadata.json").write_text(json.dumps(metadata, ensure_ascii=False, indent=2), encoding="utf-8")
+    safe = [student_to_dict(s, anonymize=True) for s in students]
+    (normalized / "students.json").write_text(json.dumps(safe, ensure_ascii=False, indent=2), encoding="utf-8")
+    with (normalized / "students.csv").open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=["student_id", "rating_position", "gender", "unit", "study_mode", "benefit", "status", "priorities"])
+        writer.writeheader()
+        for row in safe:
+            writer.writerow({key: row.get(key) for key in writer.fieldnames if key != "priorities"}
+                            | {"priorities": json.dumps(row["priorities"], ensure_ascii=False)})
+    return metadata
+
+
+def load_normalized(root: Path) -> list[Student]:
+    path = root / "data" / "normalized" / "students.json"
+    return [student_from_dict(row) for row in json.loads(path.read_text(encoding="utf-8"))]
